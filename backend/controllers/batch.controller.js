@@ -909,8 +909,6 @@ const getEligibleBatches = async (req, res) => {
         `;
 
         queryParams.push(normalizedDepartment);
-        console.log('Final SQL:', query);
-console.log('SQL parameters:', queryParams);
 
         const [rows] = await pool.query(query, queryParams);
 

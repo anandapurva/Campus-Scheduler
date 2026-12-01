@@ -1,0 +1,297 @@
+
+<div class="extra-class-page">
+
+  <div class="extra-class-topbar">
+  <div class="portal-title">TEACHER PORTAL</div>
+
+    <nav class="extra-class-nav">
+      <a
+        routerLink="/teacher/dashboard"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }">
+        Dashboard
+      </a>
+
+      <a
+        routerLink="/teacher/extra-class-request"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }">
+        Extra Class
+      </a>
+    </nav>
+
+  <div class="teacher-avatar">
+    {{ getTeacherInitials() }}
+  </div>
+  
+</div>
+
+  <div class="page-heading">
+    <div>
+      <h2>Request Extra Class</h2>
+      <p>Submit an extra class request for approval by the administrator.</p>
+    </div>
+  </div>
+
+  <div class="alert success" *ngIf="message">
+    {{ message }}
+  </div>
+
+  <div class="alert error" *ngIf="errorMessage">
+    {{ errorMessage }}
+  </div>
+
+  <div class="request-card">
+
+    <h3>Class Details</h3>
+
+    <div class="form-grid">
+
+      <div class="form-group">
+        <label>Program</label>
+        <select
+          [(ngModel)]="selectedProgramId"
+          (ngModelChange)="onProgramChange()">
+          <option [ngValue]="null">Select Program</option>
+          <option *ngFor="let program of programs"
+                  [ngValue]="program.id">
+            {{ program.program_name || program.name }}
+          </option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Department</label>
+        <select
+          [(ngModel)]="selectedDepartmentId"
+          (ngModelChange)="onDepartmentChange()"
+          [disabled]="!selectedProgramId">
+          <option [ngValue]="null">Select Department</option>
+          <option *ngFor="let department of departments"
+                  [ngValue]="department.id">
+            {{ department.name }}
+          </option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Semester</label>
+        <select
+          [(ngModel)]="selectedSemesterId"
+          (ngModelChange)="onSemesterChange()"
+          [disabled]="!selectedProgramId">
+          <option [ngValue]="null">Select Semester</option>
+          <option *ngFor="let semester of semesters"
+                  [ngValue]="semester.id">
+            {{ semester.semester_name || ('Semester ' + semester.semester_number) }}
+          </option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Subject</label>
+        <select
+          [(ngModel)]="selectedSubjectId"
+          (ngModelChange)="onSubjectChange()"
+          [disabled]="!selectedDepartmentId || !selectedSemesterId">
+          <option [ngValue]="null">Select Subject</option>
+          <option *ngFor="let subject of subjects"
+                  [ngValue]="subject.id">
+            {{ subject.course_code }} - {{ subject.subject_name }}
+          </option>
+        </select>
+      </div>
+
+    </div>
+
+    <div class="form-group batch-section" *ngIf="selectedSubjectId">
+      <label>Select Batch(es)</label>
+
+      <div class="empty-state" *ngIf="!batches.length">
+        No eligible batches found for this subject.
+      </div>
+
+      <div class="batch-list" *ngIf="batches.length">
+        <label class="batch-option" *ngFor="let batch of batches">
+          <input
+            type="checkbox"
+            [checked]="selectedBatchIds.includes(batch.id)"
+            (change)="onBatchChange(batch.id, $any($event.target).checked)">
+          <span>{{ batch.batch_code }}</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="form-grid schedule-grid">
+
+      <div class="form-group">
+        <label>Extra Class Date</label>
+        <input
+            type="date"
+            [(ngModel)]="requestDate"
+            [min]="minRequestDate"
+            (ngModelChange)="onDateChange()">
+      </div>
+
+      <div class="form-group">
+        <label>Lecture Type</label>
+        <select
+          [(ngModel)]="lectureType"
+          (ngModelChange)="onLectureTypeChange()">
+          <option value="L">Lecture</option>
+          <option value="T">Tutorial</option>
+          <option value="P">Practical</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Total Students</label>
+
+        <div class="calculated-students">
+          <strong>{{ totalStudents }}</strong>
+          <span>Students ({{ selectedBatchIds.length }} batch(es) selected)</span>
+        </div>
+      </div>
+
+    </div>
+
+    <button
+      type="button"
+      class="primary-btn"
+      (click)="checkAvailableSlots()"
+      [disabled]="checkingAvailability">
+      {{ checkingAvailability ? 'Checking...' : 'Check Available Slots' }}
+    </button>
+
+    <section class="availability-section"
+             *ngIf="availableSlots.length || practicalStarts.length">
+
+      <h3>Available Time Slots</h3>
+
+      <p class="hint" *ngIf="lectureType === 'P'">
+        Select a practical starting slot. The next consecutive slot will
+        automatically be included.
+      </p>
+
+      <div class="slot-list">
+
+        <label
+          class="slot-option"
+          *ngFor="let slot of (lectureType === 'P' ? practicalStarts : availableSlots)">
+
+          <input
+            type="radio"
+            name="extraClassSlot"
+            [value]="slot.id ?? slot.slot_id"
+            [(ngModel)]="selectedSlotId"
+            (ngModelChange)="onSlotChange()">
+
+          <span>
+            {{ slot.label || ((slot.start || slot.start_time) + ' - ' + (slot.end || slot.end_time)) }}
+            <small *ngIf="lectureType === 'P'">+ next slot</small>
+          </span>
+
+        </label>
+
+      </div>
+    </section>
+
+    <section class="availability-section" *ngIf="selectedSlotId">
+
+      <h3>Available Rooms</h3>
+
+      <p class="hint" *ngIf="lectureType === 'P'">
+        Select one or more labs. Their combined capacity must be at least
+        {{ totalStudents }} students.
+      </p>
+
+      <div class="empty-state" *ngIf="!availableRooms.length">
+        No rooms available for the selected slot(s).
+      </div>
+
+      <div class="room-list" *ngIf="availableRooms.length">
+
+        <label class="room-option" *ngFor="let room of availableRooms">
+
+          <input
+            [type]="lectureType === 'P' ? 'checkbox' : 'radio'"
+            name="extraClassRoom"
+            [checked]="selectedRoomIds.includes(room.id)"
+            (change)="onRoomChange(room.id, $any($event.target).checked)">
+
+          <span class="room-info">
+            <strong>{{ room.room_id }}</strong>
+            <small>
+              {{ room.room_type }} · Capacity: {{ room.capacity }}
+            </small>
+          </span>
+
+        </label>
+
+      </div>
+
+      <div class="capacity-info" *ngIf="lectureType === 'P'">
+        Selected lab capacity:
+        <strong>{{ selectedRoomCapacity }}</strong>
+        / {{ totalStudents }}
+
+        <span [class.capacity-ok]="hasEnoughRoomCapacity"
+              [class.capacity-error]="!hasEnoughRoomCapacity">
+          {{ hasEnoughRoomCapacity ? 'Sufficient capacity' : 'Insufficient capacity' }}
+        </span>
+      </div>
+
+    </section>
+
+    <div class="form-actions" *ngIf="selectedSlotId">
+      <button
+        type="button"
+        class="primary-btn"
+        (click)="submitRequest()"
+        [disabled]="submitting || !hasEnoughRoomCapacity">
+        {{ submitting ? 'Submitting...' : 'Submit Request' }}
+      </button>
+    </div>
+
+  </div>
+
+  <div class="request-card history-card">
+    <h3>My Extra Class Requests</h3>
+
+    <div class="empty-state" *ngIf="!myRequests.length">
+      You have not submitted any extra class requests.
+    </div>
+
+    <div class="table-wrapper" *ngIf="myRequests.length">
+      <table>
+        <thead>
+          <tr>
+            <th>Subject</th>
+            <th>Date</th>
+            <th>Type</th>
+            <th>Status</th>
+            <th>Admin Remarks</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let request of myRequests; trackBy: trackById">
+            <td>
+              {{ request.course_code }} - {{ request.subject_name }}
+            </td>
+            <td>{{ request.request_date | date:'dd MMM yyyy' }}</td>
+            <td>{{ request.lecture_type }}</td>
+            <td>
+              <span class="status"
+                    [ngClass]="request.status?.toLowerCase()">
+                {{ request.status }}
+              </span>
+            </td>
+            <td>{{ request.admin_remarks || '—' }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>

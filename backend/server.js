@@ -4,6 +4,8 @@ const express = require("express");
 const http = require("http");
 const cors = require("cors");
 const { Server } = require("socket.io");
+const extraClassRoutes = require("./routes/extra-class.routes");
+const { verifyToken } = require("./middleware/auth.middleware");
 
 const app = express();
 
@@ -687,6 +689,9 @@ app.use(
 
 app.use(express.json());
 
+
+
+
 const authRoutes = require("./routes/auth.routes");
 const facultyRoutes = require("./routes/faculty.routes");
 const timetableConfigRoutes = require("./routes/timetableConfig.routes");
@@ -714,7 +719,7 @@ app.use( "/api/subjects", subjectRoutes );
 app.use( '/api/timetable', timetableRoutes );
 app.use('/api/query', queryRoutes);
 app.use("/api/teacher-edit-access", teacherEditAccessRoutes);
-
+app.use("/api/extra-class", verifyToken, extraClassRoutes);
 server.listen(process.env.PORT, ()=>{
     console.log(`Server running on port ${process.env.PORT}`);
 });

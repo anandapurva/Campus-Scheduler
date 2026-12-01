@@ -1,0 +1,427 @@
+.extra-class-page {
+  padding: 0 32px 32px;
+  background: #ffffff;
+  min-height: 100vh;
+  box-sizing: border-box;
+}
+
+.page-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+  padding-top: 28px;
+}
+
+.page-heading h2 {
+  margin: 0 0 6px;
+  color: #1e293b;
+  font-size: 23px;
+  font-weight: 700;
+}
+
+.page-heading p,
+.hint {
+  color: #64748b;
+  font-size: 13px;
+  margin: 0 0 16px;
+}
+
+.page-heading,
+.request-card,
+.alert {
+  max-width: 1250px;
+  width: 100%;
+  margin-left: auto;
+  margin-right: auto;
+  box-sizing: border-box;
+}
+
+.request-card {
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 26px 28px;
+  margin-bottom: 24px;
+  box-shadow: none;
+}
+
+.request-card h3 {
+  color: #1e293b;
+  font-size: 17px;
+  font-weight: 700;
+  margin: 0 0 22px;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 24px;
+  row-gap: 8px;
+}
+
+.schedule-grid {
+  margin-top: 10px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-bottom: 18px;
+}
+
+.form-group label {
+  color: #334155;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.form-group input,
+.form-group select {
+  width: 100%;
+  box-sizing: border-box;
+  height: 42px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  padding: 0 12px;
+  background: #fff;
+  color: #334155;
+  outline: none;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+  border-color: #2563eb;
+}
+
+.form-group select:disabled {
+  background: #f1f5f9;
+  cursor: not-allowed;
+}
+
+.batch-section {
+  margin-top: 8px;
+}
+
+.batch-list,
+.slot-list,
+.room-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.batch-option,
+.slot-option,
+.room-option {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  border: 1px solid #e2e8f0;
+  border-radius: 7px;
+  padding: 11px 14px;
+  cursor: pointer;
+  background: #fff;
+}
+
+.batch-option:hover,
+.slot-option:hover,
+.room-option:hover {
+  border-color: #93c5fd;
+  background: #f8fbff;
+}
+
+.batch-option input,
+.slot-option input,
+.room-option input {
+  accent-color: #2563eb;
+}
+
+.primary-btn {
+  border: 0;
+  border-radius: 6px;
+  background: #2563eb;
+  color: #fff;
+  padding: 11px 18px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.primary-btn:hover:not(:disabled) {
+  background: #1d4ed8;
+}
+
+.primary-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.availability-section {
+  border-top: 1px solid #e2e8f0;
+  margin-top: 24px;
+  padding-top: 22px;
+}
+
+.availability-section h3 {
+  margin-bottom: 12px;
+}
+
+.slot-option small,
+.room-info small {
+  display: block;
+  color: #64748b;
+  font-size: 11px;
+  margin-top: 4px;
+}
+
+.room-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.capacity-info {
+  margin-top: 16px;
+  font-size: 13px;
+  color: #475569;
+}
+
+.capacity-info span {
+  margin-left: 10px;
+  font-weight: 600;
+}
+
+.capacity-ok {
+  color: #15803d;
+}
+
+.capacity-error {
+  color: #dc2626;
+}
+
+.form-actions {
+  margin-top: 24px;
+}
+
+.alert {
+  border-radius: 6px;
+  padding: 12px 15px;
+  margin-bottom: 16px;
+  font-size: 13px;
+}
+
+.alert.success {
+  color: #166534;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+}
+
+.alert.error {
+  color: #b91c1c;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+}
+
+.empty-state {
+  color: #64748b;
+  background: #f8fafc;
+  border: 1px dashed #cbd5e1;
+  border-radius: 6px;
+  padding: 16px;
+  font-size: 13px;
+}
+
+.table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+th,
+td {
+  padding: 13px 12px;
+  border-bottom: 1px solid #e2e8f0;
+  text-align: left;
+  white-space: nowrap;
+}
+
+th {
+  color: #475569;
+  background: #f8fafc;
+  font-weight: 600;
+}
+
+td {
+  color: #334155;
+}
+
+.status {
+  display: inline-block;
+  border-radius: 20px;
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.status.pending {
+  color: #92400e;
+  background: #fef3c7;
+}
+
+.status.approved {
+  color: #166534;
+  background: #dcfce7;
+}
+
+.status.rejected {
+  color: #991b1b;
+  background: #fee2e2;
+}
+
+@media (max-width: 768px) {
+  .extra-class-page {
+    padding: 14px;
+  }
+
+  .request-card {
+    padding: 16px;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+}
+
+.calculated-students {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  min-height: 42px;
+  padding: 8px 12px;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  box-sizing: border-box;
+}
+
+.calculated-students strong {
+  font-size: 17px;
+  color: #1e293b;
+}
+
+.calculated-students span {
+  font-size: 12px;
+  color: #64748b;
+}
+
+/* Extra Class topbar */
+.extra-class-topbar {
+  height: 68px;
+  margin: 0 -32px 0;
+  padding: 0 2%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #ffffff;
+  border-bottom: 1px solid #e2e8f0;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  box-sizing: border-box;
+}
+
+.portal-title {
+  color: #315477;
+  font-size: 23px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.extra-class-nav {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  margin-left: auto;
+  margin-right: 28px;
+}
+
+.extra-class-nav a {
+  color: #64748b;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 24px 0;
+  border-bottom: 3px solid transparent;
+  transition: 0.2s ease;
+}
+
+.extra-class-nav a:hover {
+  color: #2563eb;
+}
+
+.extra-class-nav a.active {
+  color: #2563eb;
+  border-bottom-color: #2563eb;
+}
+
+.teacher-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: #2563eb;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+@media (max-width: 768px) {
+  .extra-class-page {
+    padding: 0 14px 20px;
+  }
+
+  .extra-class-topbar {
+    margin: 0 -14px;
+    padding: 0 14px;
+  }
+
+  .page-heading {
+    padding-top: 22px;
+  }
+
+  .request-card {
+    padding: 20px 16px;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+}
+
+@media (max-width: 600px) {
+  .portal-title {
+    font-size: 11px;
+    letter-spacing: 1px;
+  }
+
+  .extra-class-nav {
+    gap: 14px;
+    margin-right: 14px;
+  }
+
+  .extra-class-nav a {
+    font-size: 12px;
+  }
+}

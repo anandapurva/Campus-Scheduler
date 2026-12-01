@@ -380,74 +380,57 @@
 
         <!-- ================= EXTRA CLASS REQUESTS ================= -->
 
-        <div class="panel">
+      <div class="panel">
 
+        <h3>Extra Class Requests</h3>
 
-          <h3>
-            Extra Class Requests
-          </h3>
-
-
-          <div class="request-summary">
-
-
-            <strong>
-              5
-            </strong>
-
-
-            <span>
-              Pending Requests
-            </span>
-
-
-          </div>
-
-
-          <button
-            routerLink="/admin/extra-class-requests"
-            class="review-button">
-
-            Review Requests
-
-          </button>
-
-
+        <div class="request-summary">
+          <strong>{{ pendingRequestsCount }}</strong>
+          <span>Pending Requests</span>
         </div>
 
+        <button
+          type="button"
+          routerLink="/admin/alerts"
+          class="review-button">
+          Review Requests
+        </button>
+
+      </div>
 
 
-        <!-- ================= RECENT ACTIVITY ================= -->
 
-        <div class="panel">
+          <!-- ================= RECENT ACTIVITY ================= -->
 
-
-          <h3>
-            Recent Activity
-          </h3>
+          <div class="panel">
 
 
-          <!-- Activity 1 -->
-
-          <div class="activity">
-
-
-            <p>
-
-              <strong>
-                Timetable
-              </strong>
-
-              updated
-
-            </p>
+            <h3>
+              Recent Activity
+            </h3>
 
 
-            <span>
-              Today
-            </span>
+            <!-- Activity 1 -->
 
-          </div>
+            <div class="activity">
+
+
+              <p>
+
+                <strong>
+                  Timetable
+                </strong>
+
+                updated
+
+              </p>
+
+
+              <span>
+                Today
+              </span>
+
+            </div>
 
 
 

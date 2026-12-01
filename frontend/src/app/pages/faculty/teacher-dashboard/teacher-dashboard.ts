@@ -424,11 +424,7 @@ selectedSemesterNumber = 0;  // semester number
   // =========================================
 
   requestExtraClass(): void {
-
-    this.router.navigate(
-      ['/teacher/extra-class']
-    );
-
+    this.router.navigate(['/teacher/extra-class-request']);
   }
 
   // =========================================

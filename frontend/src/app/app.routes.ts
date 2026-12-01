@@ -18,6 +18,8 @@ import { TeacherDashboard } from './pages/faculty/teacher-dashboard/teacher-dash
 import { Timetable } from './pages/faculty/timetable/timetable';
 import { ProgramManagement } from './pages/admin/program-management/program-management';
 import { DepartmentManagement } from './pages/admin/department-management/department-management';
+import { ExtraClassRequest } from './pages/faculty/extra-class-request/extra-class-request';
+import { Alerts } from './pages/admin/alerts/alerts';
 
 export const routes: Routes = [
 
@@ -121,6 +123,11 @@ export const routes: Routes = [
       {
         path: 'query-retrieval',
         component: QueryRetrievalComponent
+      },
+
+      {
+        path: 'alerts',
+        component: Alerts
       }
 
     ]
@@ -139,6 +146,10 @@ export const routes: Routes = [
   {
     path: 'teacher/timetable',
     component: Timetable
-  }
+  },
 
+  {
+    path: 'teacher/extra-class-request',
+    component: ExtraClassRequest
+  }
 ];

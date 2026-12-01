@@ -1,0 +1,206 @@
+<div class="alerts-container">
+
+  <div class="page-header">
+    <div>
+      <h2>Alerts & Notifications</h2>
+      <p>Manage teacher extra-class requests.</p>
+    </div>
+
+    <button class="refresh-btn" (click)="loadRequests()" [disabled]="loading">
+      <span *ngIf="!loading">↻ Refresh</span>
+      <span *ngIf="loading">Loading...</span>
+    </button>
+  </div>
+
+  <!-- Summary -->
+  <div class="summary-cards">
+    <div class="summary-card pending">
+      <span class="summary-label">Pending Requests</span>
+      <h3>{{ pendingCount }}</h3>
+    </div>
+
+    <div class="summary-card approved">
+      <span class="summary-label">Approved</span>
+      <h3>{{ approvedCount }}</h3>
+    </div>
+
+    <div class="summary-card rejected">
+      <span class="summary-label">Rejected</span>
+      <h3>{{ rejectedCount }}</h3>
+    </div>
+  </div>
+
+  <!-- Messages -->
+  <div class="message error-message" *ngIf="errorMessage">
+    {{ errorMessage }}
+  </div>
+
+  <div class="message success-message" *ngIf="successMessage">
+    {{ successMessage }}
+  </div>
+
+  <!-- Loading -->
+  <div class="empty-state" *ngIf="loading">
+    Loading requests...
+  </div>
+
+  <!-- No requests -->
+  <div class="empty-state"
+       *ngIf="!loading && requests.length === 0">
+    <h3>No alerts yet</h3>
+    <p>New extra-class requests from teachers will appear here.</p>
+  </div>
+
+  <!-- Request list -->
+  <div class="request-list" *ngIf="!loading && requests.length > 0">
+
+    <div class="request-card"
+         *ngFor="let request of requests; trackBy: trackByRequestId">
+
+      <div class="request-header">
+        <div>
+          <h3>Extra Class Request #{{ request.id }}</h3>
+          <p class="teacher-name">
+            Requested by:
+            <strong>
+              {{ request.teacher_name || request.faculty_name || request.requested_by_name || 'Teacher' }}
+            </strong>
+          </p>
+        </div>
+
+        <span class="status"
+              [ngClass]="request.status?.toLowerCase()">
+          {{ request.status }}
+        </span>
+      </div>
+
+      <div class="request-details">
+
+        <div class="detail">
+          <span>Program</span>
+          <strong>{{ request.program_name || request.program || '-' }}</strong>
+        </div>
+
+        <div class="detail">
+          <span>Department</span>
+          <strong>{{ request.department_name || request.department || '-' }}</strong>
+        </div>
+
+        <div class="detail">
+          <span>Semester</span>
+          <strong>{{ request.semester_name || request.semester_number || '-' }}</strong>
+        </div>
+
+        <div class="detail">
+          <span>Subject</span>
+          <strong>
+            {{ request.subject_name || request.course_code || '-' }}
+          </strong>
+        </div>
+
+        <div class="detail">
+          <span>Date</span>
+          <strong>{{ request.request_date | date:'dd MMM yyyy' }}</strong>
+        </div>
+
+        <div class="detail">
+          <span>Lecture Type</span>
+          <strong>{{ request.lecture_type }}</strong>
+        </div>
+
+        <div class="detail">
+          <span>Total Students</span>
+          <strong>{{ request.total_students }}</strong>
+        </div>
+
+        <div class="detail">
+          <span>Submitted On</span>
+          <strong>{{ request.created_at | date:'dd MMM yyyy, h:mm a' }}</strong>
+        </div>
+
+      </div>
+
+      <div class="resource-section">
+
+        <div>
+          <h4>Selected Batches</h4>
+          <div class="tag-list">
+            <span class="tag"
+                  *ngFor="let batch of request.batches">
+              {{ getBatchLabel(batch) }}
+            </span>
+            <span *ngIf="!request.batches?.length">-</span>
+          </div>
+        </div>
+
+        <div>
+          <h4>Selected Slots</h4>
+          <div class="tag-list">
+            <span class="tag"
+                  *ngFor="let slot of request.slots">
+              {{ getSlotLabel(slot) }}
+            </span>
+            <span *ngIf="!request.slots?.length">-</span>
+          </div>
+        </div>
+
+        <div>
+          <h4>Selected Rooms</h4>
+          <div class="tag-list">
+            <span class="tag"
+                  *ngFor="let room of request.rooms">
+              {{ getRoomLabel(room) }}
+            </span>
+            <span *ngIf="!request.rooms?.length">-</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Admin remarks and actions -->
+      <div class="admin-section">
+
+        <div class="remarks-field">
+          <label [for]="'remarks-' + request.id">
+            Admin Remarks
+          </label>
+
+          <textarea
+            [id]="'remarks-' + request.id"
+            [(ngModel)]="remarks[request.id]"
+            rows="2"
+            placeholder="Enter remarks or rejection reason...">
+          </textarea>
+        </div>
+
+        <div class="action-buttons"
+             *ngIf="request.status === 'PENDING'">
+
+          <button
+            class="approve-btn"
+            (click)="updateStatus(request.id, 'APPROVED')"
+            [disabled]="processingRequestId === request.id">
+            {{ processingRequestId === request.id ? 'Processing...' : 'Approve' }}
+          </button>
+
+          <button
+            class="reject-btn"
+            (click)="updateStatus(request.id, 'REJECTED')"
+            [disabled]="processingRequestId === request.id">
+            Reject
+          </button>
+
+        </div>
+
+        <div class="admin-remarks"
+             *ngIf="request.admin_remarks">
+          <strong>Admin response:</strong>
+          {{ request.admin_remarks }}
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+
+</div>

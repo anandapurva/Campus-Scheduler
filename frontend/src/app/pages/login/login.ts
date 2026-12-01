@@ -75,9 +75,9 @@ export class Login {
 
     // Call backend
     this.authService.login(
-  this.faculty_id.trim(),
-  this.password
-)
+      this.faculty_id.trim(),
+      this.password
+    )
     .subscribe({
 
       // =====================================
@@ -104,12 +104,19 @@ export class Login {
 
         }
 
+        if (response.token) {
+          this.authService.saveToken(response.token);
+        }
 
-        // Save user
-        this.authService.saveUser(
-          response.user
-        );
+        if (response.user) {
+          this.authService.saveUser(response.user);
+        }
 
+        this.authService.saveToken(response.token);
+
+        if (response.token) {
+          localStorage.setItem('token', response.token);
+        }
 
         const user = response.user;
 
