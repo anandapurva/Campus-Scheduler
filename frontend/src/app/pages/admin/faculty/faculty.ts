@@ -367,7 +367,7 @@ importData(): void {
 
         const errorMessage =
           error.error?.message ||
-            'Faculty import failed.',
+            'Faculty import failed.'
 
         this.showToastMessage(errorMessage, 'error');
       },
