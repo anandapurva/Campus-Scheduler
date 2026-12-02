@@ -481,310 +481,175 @@ exports.previewFaculty = (req, res) => {
 // ==================================================
 
 exports.importFaculty = async (req, res) => {
+    try {
 
-    const { data } = req.body;
+        const { data } = req.body;
 
-
-    // ==================================================
-    // BASIC VALIDATION
-    // ==================================================
-
-    if (!Array.isArray(data) || data.length === 0) {
-
-        return res.status(400).json({
-            message: "No faculty data received"
-        });
-
-    }
-
-
-    // ==================================================
-    // VALIDATE EVERY ROW
-    // ==================================================
-
-    for (let i = 0; i < data.length; i++) {
-
-        const row = data[i];
-
-        if (!row.faculty_id) {
-
+        // 1. BASIC VALIDATION
+        if (!Array.isArray(data) || data.length === 0) {
             return res.status(400).json({
-                message: `Faculty ID missing at row ${i + 1}`
+                success: false,
+                message: 'No faculty data received'
             });
-
         }
 
-        if (!row.name) {
+        // 2. VALIDATE EVERY ROW
+        for (let i = 0; i < data.length; i++) {
+            const row = data[i];
 
-            return res.status(400).json({
-                message: `Name missing at row ${i + 1}`
-            });
-
-        }
-
-        if (!row.abbreviation) {
-
-            return res.status(400).json({
-                message: `Abbreviation missing at row ${i + 1}`
-            });
-
-        }
-
-        if (!row.department) {
-
-            return res.status(400).json({
-                message: `Department missing at row ${i + 1}`
-            });
-
-        }
-
-    }
-
-
-    // ==================================================
-    // NORMALIZE DATA
-    // ==================================================
-
-    const normalizedData = data.map(row => ({
-
-        faculty_id:
-            String(row.faculty_id).trim(),
-
-        name:
-            String(row.name).trim(),
-
-        abbreviation:
-            String(row.abbreviation)
-                .trim()
-                .toUpperCase(),
-
-        department:
-            String(row.department).trim()
-
-    }));
-
-
-    // ==================================================
-    // GET FACULTY IDS FROM CSV
-    // ==================================================
-
-    const facultyIds =
-        normalizedData.map(row => row.faculty_id);
-
-
-    // ==================================================
-    // FIND EXISTING FACULTY
-    // ==================================================
-
-    const placeholders =
-        facultyIds.map(() => "?").join(",");
-
-
-    const selectSql = `
-
-        SELECT
-            faculty_id,
-            name,
-            abbreviation,
-            department
-
-        FROM faculty
-
-        WHERE faculty_id IN (${placeholders})
-
-    `;
-
-
-    db.query(
-        selectSql,
-        facultyIds,
-        (selectError, existingRows) => {
-
-            if (selectError) {
-
-                console.error(
-                    "Faculty lookup error:",
-                    selectError
-                );
-
-                return res.status(500).json({
-
+            if (!row.faculty_id || !String(row.faculty_id).trim()) {
+                return res.status(400).json({
                     success: false,
-
-                    message:
-                        "Failed to check existing faculty",
-
-                    error:
-                        selectError.message
-
+                    message: `Faculty ID missing at row ${i + 1}`
                 });
-
             }
 
+            if (!row.name || !String(row.name).trim()) {
+                return res.status(400).json({
+                    success: false,
+                    message: `Name missing at row ${i + 1}`
+                });
+            }
 
-            // ==================================================
-            // CREATE MAP OF EXISTING FACULTY
-            // ==================================================
+            if (!row.abbreviation || !String(row.abbreviation).trim()) {
+                return res.status(400).json({
+                    success: false,
+                    message: `Abbreviation missing at row ${i + 1}`
+                });
+            }
 
-            const existingMap = new Map();
-
-
-            existingRows.forEach(row => {
-
-                existingMap.set(
-                    String(row.faculty_id),
-                    row
-                );
-
-            });
-
-
-            // ==================================================
-            // COUNTERS
-            // ==================================================
-
-            let inserted = 0;
-
-            let updated = 0;
-
-            let unchanged = 0;
-
-
-            // ==================================================
-            // CHECK EACH CSV ROW
-            // ==================================================
-
-            normalizedData.forEach(row => {
-
-                const existing =
-                    existingMap.get(row.faculty_id);
-
-
-                // ------------------------------------------
-                // NEW FACULTY
-                // ------------------------------------------
-
-                if (!existing) {
-
-                    inserted++;
-
-                    return;
-
-                }
-
-
-                // ------------------------------------------
-                // CHECK IF DATA CHANGED
-                // ------------------------------------------
-
-                const isSame =
-
-                    String(existing.name).trim()
-                    === row.name
-
-                    &&
-
-                    String(existing.abbreviation)
-                        .trim()
-                        .toUpperCase()
-                    === row.abbreviation
-
-                    &&
-
-                    String(existing.department).trim()
-                    === row.department;
-
-
-                if (isSame) {
-
-                    unchanged++;
-
-                } else {
-
-                    updated++;
-
-                }
-
-            });
-
-
-            // ==================================================
-            // PREPARE BULK UPSERT
-            // ==================================================
-
-            const values =
-                normalizedData.map(row => [
-
-                    row.faculty_id,
-
-                    row.name,
-
-                    row.abbreviation,
-
-                    row.department
-
-                ]);
-
-
-            const upsertSql = `
-
-                INSERT INTO faculty
-                (
-                    faculty_id,
-                    name,
-                    abbreviation,
-                    department
-                )
-
-                VALUES ?
-
-                ON DUPLICATE KEY UPDATE
-
-                    name = VALUES(name),
-
-                    abbreviation = VALUES(abbreviation),
-
-                    department = VALUES(department)
-
-            `;
-
-
-            // ==================================================
-            // EXECUTE BULK UPSERT
-            // ==================================================
-
-            db.query( upsertSql, [values],
-                (insertError, result) => {
-
-                    if (insertError) {
-                        console.error( "Faculty import error:", insertError );
-
-                        return res.status(500).json({
-                            success: false,
-                            message: "Faculty import failed",
-                            error: insertError.message
-                        });
-                    }
-
-                    // ==================================================
-                    // RESPONSE
-                    // ==================================================
-
-                    return res.json({
-
-                        success: true,
-                        message: "Faculty import completed successfully",
-                        total: normalizedData.length,
-                        inserted,
-                        updated,
-                        unchanged
-
-                    });
-               }
-            );
+            if (!row.department || !String(row.department).trim()) {
+                return res.status(400).json({
+                    success: false,
+                    message: `Department missing at row ${i + 1}`
+                });
+            }
         }
-    );
+
+        // 3. NORMALIZE DATA
+        const normalizedData = data.map(row => ({
+            faculty_id: String(row.faculty_id).trim(),
+            name: String(row.name).trim(),
+            abbreviation: String(row.abbreviation).trim().toUpperCase(),
+            department: String(row.department).trim()
+        }));
+
+        // 4. CHECK DUPLICATE FACULTY IDs IN CSV
+        const facultyIds = normalizedData.map(row => row.faculty_id);
+
+        if (new Set(facultyIds).size !== facultyIds.length) {
+            return res.status(400).json({
+                success: false,
+                message: 'Duplicate Faculty IDs found in CSV.'
+            });
+        }
+
+        // 5. FIND EXISTING FACULTY
+        const placeholders = facultyIds.map(() => '?').join(',');
+
+        const selectSql = `
+            SELECT
+                faculty_id,
+                name,
+                abbreviation,
+                department
+            FROM faculty
+            WHERE faculty_id IN (${placeholders})
+        `;
+
+        const [existingRows] = await db.query(
+            selectSql,
+            facultyIds
+        );
+
+        // 6. CREATE MAP OF EXISTING FACULTY
+        const existingMap = new Map();
+
+        existingRows.forEach(row => {
+            existingMap.set(String(row.faculty_id), row);
+        });
+
+        // 7. CALCULATE IMPORT COUNTS
+        let inserted = 0;
+        let updated = 0;
+        let unchanged = 0;
+
+        normalizedData.forEach(row => {
+            const existing = existingMap.get(row.faculty_id);
+
+            if (!existing) {
+                inserted++;
+                return;
+            }
+
+            const isSame =
+                String(existing.name || '').trim() === row.name &&
+                String(existing.abbreviation || '').trim().toUpperCase() === row.abbreviation &&
+                String(existing.department || '').trim() === row.department;
+
+            if (isSame) {
+                unchanged++;
+            } else {
+                updated++;
+            }
+        });
+
+        // 8. PREPARE BULK UPSERT
+        const values = normalizedData.map(row => [
+            row.faculty_id,
+            row.name,
+            row.abbreviation,
+            row.department
+        ]);
+
+        const upsertSql = `
+            INSERT INTO faculty
+            (
+                faculty_id,
+                name,
+                abbreviation,
+                department
+            )
+            VALUES ?
+            ON DUPLICATE KEY UPDATE
+                name = VALUES(name),
+                abbreviation = VALUES(abbreviation),
+                department = VALUES(department)
+        `;
+
+        const [result] = await db.query(
+            upsertSql,
+            [values]
+        );
+
+
+        // 10. SEND RESPONSE
+        const response = {
+            success: true,
+            message: 'Faculty import completed successfully',
+            total: normalizedData.length,
+            inserted,
+            updated,
+            unchanged
+        };
+
+        console.log('Import result:', response);
+        console.log('========== FACULTY IMPORT COMPLETED ==========');
+
+        return res.status(200).json(response);
+
+    } catch (error) {
+        console.error('Unexpected faculty import error:', error);
+
+        return res.status(500).json({
+            success: false,
+            message: 'Unexpected error during faculty import',
+            error: error.message
+        });
+    }
 };
+
+
 
 
 

@@ -264,58 +264,58 @@ abbreviationSuggestions: string[] = [];
   // IMPORT
   // ==========================================
 
-  importData(): void {
+importData(): void {
 
     if (this.errorCount > 0) {
 
-      this.showToastMessage(
-        'Please fix all CSV errors before importing.',
-        'error'
-      );
+    this.showToastMessage(
+      'Please fix all CSV errors before importing.',
+      'error'
+    );
 
-      return;
-    }
-
-
-    if (this.previewData.length === 0) {
-
-      this.showToastMessage(
-        'No data available to import.',
-        'error'
-      );
-
-      return;
-    }
+    return;
+  }
 
 
-    if (this.isImporting) {
+  if (this.previewData.length === 0) {
 
-      return;
+    this.showToastMessage(
+      'No data available to import.',
+      'error'
+    );
 
-    }
+    return;
+  }
 
 
-    this.isImporting = true;
+  if (this.isImporting) {
+
+    return;
+
+  }
 
 
-    this.facultyService
-      .importFaculty(this.previewData)
+  this.isImporting = true;
 
-      .pipe(
 
-        finalize(() => {
+  this.facultyService
+    .importFaculty(this.previewData)
 
-          this.isImporting = false;
+    .pipe(
 
-          this.cdr.detectChanges();
+      finalize(() => {
 
-        })
+        this.isImporting = false;
 
-      )
+        this.cdr.detectChanges();
 
-      .subscribe({
+      })
 
-        next: (response) => {
+    )
+
+    .subscribe({
+
+      next: (response) => {
 
           console.log(
             'IMPORT SUCCESS:',
@@ -323,10 +323,10 @@ abbreviationSuggestions: string[] = [];
           );
 
 
-          this.importCompleted = true;
+        this.importCompleted = true;
 
 
-          this.importResult = {
+        this.importResult = {
 
             total:
               response.total || 0,
@@ -343,21 +343,21 @@ abbreviationSuggestions: string[] = [];
           };
 
 
-          this.showToastMessage(
-            'Faculty import completed successfully.',
-            'success'
-          );
+        this.showToastMessage(
+          'Faculty import completed successfully.',
+          'success'
+        );
 
 
-          this.loadFaculty();
+        this.loadFaculty();
 
 
-          this.resetPreview();
+        this.resetPreview();
 
-        },
+      },
 
 
-        error: (error) => {
+      error: (error) => {
 
           console.error(
             'IMPORT ERROR:',
@@ -365,20 +365,18 @@ abbreviationSuggestions: string[] = [];
           );
 
 
-          this.showToastMessage(
-
-            error.error?.message ||
+        const errorMessage =
+          error.error?.message ||
             'Faculty import failed.',
 
-            'error'
+        this.showToastMessage(errorMessage, 'error');
+      },
 
-          );
-
-        }
-
-      });
-
-  }
+      complete: () => {
+        console.log('Import observable completed');
+      }
+    });
+}
 
 
   // ==========================================

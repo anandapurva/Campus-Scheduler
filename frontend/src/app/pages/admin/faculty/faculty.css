@@ -352,16 +352,17 @@ th {
 ========================================== */
 
 .toast {
+  position: fixed !important;
 
-  position: fixed;
+  top: 24px !important;
+  right: 24px !important;
+  left: auto !important;
+  bottom: auto !important;
 
-  top: 24px;
-
-  right: 24px;
-
-  min-width: 340px;
-
-  max-width: 450px;
+  width: 400px;
+  max-width: calc(100vw - 48px);
+  min-width: 0;
+  box-sizing: border-box;
 
   display: flex;
 
